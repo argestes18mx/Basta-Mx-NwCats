@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Basta MX</title>
-<meta name="claude:search" content="Basta MX es un juego de mesa tipo Basta o Stop con ruleta de categorías en español, letra al azar opcional y temporizador. Permite elegir paquetes como Mexicana o Cultura general y agregar categorías propias.">
+<meta name="claude:search" content="Basta MX es un juego de mesa tipo Basta o Stop con ruleta de categorías en español, letra al azar opcional y temporizador. Permite elegir categoría y subcategoría, como México o Comida, y agregar categorías propias.">
 <meta name="theme-color" content="#d6006c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -28,11 +28,10 @@ button:active{transform:scale(.96);filter:brightness(.9)}
 :focus-visible{outline:3px solid #ffc400;outline-offset:2px}
 #mute,#inst{background:#fff;color:#a80055}
 #card{background:var(--pri);color:#fff;border-radius:28px;padding:28px 18px;margin:16px 0;min-height:250px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow-wrap:anywhere;box-shadow:0 8px 20px #0004;transition:background .15s}
-#card[data-p=cg]{background:#00796b}
-#card[data-p=pop]{background:#6a1bd1}
-#card[data-p=fi]{background:#c43e00}
 #L{font-size:110px;font-weight:900;line-height:1.1;margin-bottom:10px}
-#L:empty{display:none}
+#L:empty,#S:empty{display:none}
+#S{margin-top:16px;font-size:17px}
+#np{max-width:45%}
 #C{font-size:38px;font-weight:800;line-height:1.15}
 .spin #C{animation:s .09s linear infinite}
 @keyframes s{from{transform:translateY(-14px);opacity:.3}to{transform:translateY(14px)}}
@@ -65,19 +64,21 @@ textarea,input[type=file]{width:100%}
 <div class="row"><h1>¡Basta MX!</h1><button id="mute" class="s" aria-label="Sonido"></button><button id="inst" class="s" hidden>Instalar app</button></div>
 <p id="ios" hidden>Instala en iPhone: en Safari toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</p>
 <div class="row">
-<select id="pack" aria-label="Paquete"><option value="mix">Mixta</option><option value="mx">Mexicana</option><option value="cg">Cultura general</option><option value="pop">Cultura pop</option><option value="fi">Debate / Fiesta</option><option value="fav">★ Favoritas</option></select>
+<select id="pack" aria-label="Categoría"></select>
+</div>
+<div class="row" hidden><select id="sub" aria-label="Subcategoría"></select>
 </div>
 <label><input type="checkbox" id="con"> Dar también una letra</label>
 <div id="opts" hidden><div class="row"><select id="letra" aria-label="Letra"></select></div>
 <label><input type="checkbox" id="ex" checked> Excluir K, W, X, Y del azar</label></div>
-<div id="card" aria-live="polite"><div id="L"></div><div id="C"></div></div>
+<div id="card" aria-live="polite"><div id="L"></div><div id="C"></div><div id="S"></div></div>
 <button id="go">Nueva categoría</button>
 <div class="row"><button id="star" class="s" aria-label="Favorita"></button><select id="dur" aria-label="Tiempo"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option></select><button id="run">▶ Tiempo</button></div>
 <div id="T" role="timer" hidden></div>
 <details><summary>Historial de la ronda (<span id="n">0</span>)</summary><ol id="hist"></ol></details>
 <div class="row"><button id="reset">Reiniciar ronda</button></div>
 <details><summary>Mis categorías</summary>
-<div class="row"><input id="txt" placeholder="Nueva categoría"><select id="np" class="s" aria-label="Paquete de la categoría"><option value="mx">Mexicana</option><option value="cg">General</option><option value="pop">Pop</option><option value="fi">Fiesta</option></select></div>
+<div class="row"><input id="txt" placeholder="Nueva categoría"><select id="np" class="s" aria-label="Paquete de la categoría"></select></div>
 <button id="save">Agregar</button>
 <ul id="mine"></ul>
 <div class="row"><button id="exp">Exportar</button><button id="imp">Importar texto</button></div>
@@ -85,12 +86,17 @@ textarea,input[type=file]{width:100%}
 <input type="file" id="file" accept=".json,application/json">
 </details>
 <script>
-const B={
-mx:"Antojitos|Pueblos mágicos|Refranes mexicanos|Marcas mexicanas|Estados de México|Capitales de estados|Municipios o alcaldías|Salsas o chiles|Platillos típicos|Dulces mexicanos|Pan dulce|Aguas frescas|Bebidas mexicanas|Héroes de la Independencia|Personajes de la Revolución|Presidentes de México|Culturas prehispánicas|Zonas arqueológicas|Dioses prehispánicos|Palabras de origen náhuatl|Mexicanismos|Apodos comunes|Frases de mamá|Cosas de un tianguis|Cosas de una ofrenda|Cosas de una posada|Juguetes tradicionales|Juegos de la calle|Cartas de la lotería|Leyendas mexicanas|Playas mexicanas|Ríos, sierras o volcanes de México|Museos o monumentos de México|Artesanías|Bailes o ritmos regionales|Cantantes mexicanos|Grupos musicales mexicanos|Canciones rancheras|Compositores mexicanos|Actores mexicanos|Actrices mexicanas|Películas mexicanas|Telenovelas|Programas de TV mexicanos|Comediantes mexicanos|Escritores mexicanos|Pintores o muralistas mexicanos|Futbolistas mexicanos|Equipos de futbol mexicano|Luchadores|Boxeadores mexicanos|Comida callejera|Cosas que venden en el Metro|Ferias y fiestas de México|Estaciones del Metro CDMX|Animales de México",
-cg:"Países|Capitales del mundo|Ríos del mundo|Montañas o volcanes|Islas|Ciudades de Europa|Ciudades de América|Idiomas|Monedas|Animales|Aves|Animales marinos|Insectos|Razas de perro|Flores|Árboles|Frutas|Verduras|Partes del cuerpo|Huesos u órganos|Cosas de un botiquín|Elementos químicos|Astros y constelaciones|Inventos|Científicos|Cosas de un laboratorio|Figuras o términos de geometría|Unidades de medida|Profesiones|Herramientas|Personajes históricos|Civilizaciones antiguas|Guerras o batallas|Dioses griegos o romanos|Libros famosos|Autores|Pintores famosos|Obras de arte|Instrumentos musicales|Géneros musicales|Deportes|Deportistas famosos|Disciplinas olímpicas|Selecciones de futbol|Equipos de futbol europeo|Colores|Materiales|Medios de transporte|Cosas de la cocina|Prendas de ropa|Materias escolares|Nombres de mujer|Nombres de hombre|Apellidos",
-pop:"Películas|Series de TV|Caricaturas|Personajes animados|Películas de terror|Superhéroes|Villanos de ficción|Actores de Hollywood|Directores de cine|Canciones en español|Cantantes en español|Rock en español|Canciones de reguetón|Canciones de karaoke|Grupos de pop|Videojuegos|Personajes de videojuegos|Apps|Plataformas o redes sociales|Youtubers o influencers|Marcas de ropa|Marcas de autos|Marcas de tecnología|Cadenas de comida rápida|Memes o frases virales|Juegos de mesa|Parejas famosas|Reality shows|Frases de película|Cosas de los 90",
-fi:"Excusas para llegar tarde|Pretextos para no ir a una fiesta|Frases de tío en la carne asada|Regalos que nadie quiere|Lo que no se dice en una boda|Motivos para cortar con alguien|Remedios para la cruda|Comidas sobrevaloradas|Cosas que dan pena ajena|Cosas que dan miedo|Propósitos de Año Nuevo|Qué llevar a una isla desierta|Cosas que se pierden en casa|Apodos cariñosos|Nombres de mascota|Nombres para un puesto de tacos|Superpoderes inútiles|Trabajos que no aguantarías|Manías molestas|Olores inolvidables|Cosas de una fiesta infantil|Canciones que prenden la fiesta|Botanas|Lugares para una primera cita|Cosas que gritas en un estadio|Razones para desvelarse|Cosas que nunca prestas|Qué harías si ganas la lotería|El mejor antojito (y defiéndelo)|Lo que no falta en un viaje por carretera"};
-const $=id=>document.getElementById(id),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',W={mx:35,cg:35,pop:20,fi:10};
+const G={
+mx:['México','#d6006c',{'Comida':'Comida mexicana|Cosas que lleva un taco|Antojitos y garnachas|Dulces mexicanos|Bebidas en México|Cosas que venden en el mercado','Música':'Cantantes mexicanos|Grupos mexicanos|Canciones mexicanas|Canciones rancheras o de banda|Cantantes mujeres de México|Canciones que todos se saben','Tele y cine':'Programas de TV mexicanos|Telenovelas|Actores y actrices mexicanos|Comediantes|Conductores de TV|Películas mexicanas','Personajes famosos':'Mexicanos famosos|Futbolistas mexicanos|Youtubers mexicanos|Personajes de la historia de México|Personajes de la tele|Apodos de famosos','Lugares':'Estados de México|Ciudades de México|Lugares para vacacionar|Cosas que ves en la calle|Lugares de tu colonia|Cosas que ves en un pueblo','Fiestas y costumbres':'Cosas de una fiesta mexicana|Cosas de Navidad|Cosas de Día de Muertos|Cosas de un tianguis|Frases de mamá|Marcas mexicanas'}],
+co:['Comida y bebida','#c43e00',{'Platillos':'Comidas|Desayunos|Postres|Cosas que se comen en una fiesta|Comida rápida|Cosas que se comen con limón','Ingredientes':'Frutas|Verduras|Cosas del refrigerador|Cosas de la alacena|Condimentos y salsas|Cosas que lleva una torta','Antojos':'Botanas|Dulces|Sabores de helado|Bebidas|Sabores de agua o refresco|Marcas de comida'}],
+tv:['Tele, cine e internet','#6a1bd1',{'Películas':'Películas|Películas infantiles|Actores y actrices|Superhéroes y villanos|Personajes de película|Películas de miedo','Televisión':'Series|Caricaturas|Personajes de caricatura|Programas de TV|Princesas y héroes infantiles|Canales o plataformas','Internet y juegos':'Apps|Cosas que haces en el celular|Youtubers e influencers|Videojuegos|Juegos de mesa|Personajes de videojuegos'}],
+mu:['Música','#283ac2',{'Artistas':'Cantantes|Grupos o bandas|Cantantes mujeres|Artistas de reguetón|Cantantes en inglés|Artistas de los 90','Canciones':'Canciones|Canciones de fiesta|Canciones de amor|Canciones de karaoke|Canciones infantiles|Canciones para llorar','Más música':'Géneros musicales|Instrumentos musicales|Palabras que salen en canciones|Cosas de un concierto|Bailes|Nombres en canciones'}],
+de:['Deportes','#2e7d32',{'Futbol':'Equipos de futbol|Futbolistas|Selecciones de futbol|Cosas de un estadio|Palabras de futbol|Cosas que grita la afición','Más deportes':'Deportes|Deportistas famosos|Cosas para hacer ejercicio|Marcas deportivas|Juegos de la calle|Cosas que se usan en un deporte'}],
+vi:['Vida diaria','#6d4c41',{'En casa':'Cosas de la cocina|Cosas del baño|Cosas de la recámara|Cosas de la sala|Aparatos eléctricos|Cosas de limpieza','Escuela y trabajo':'Útiles escolares|Profesiones y oficios|Cosas de la oficina|Cosas de un salón|Materias escolares|Herramientas','Personas':'Nombres de mujer|Nombres de hombre|Apellidos|Partes del cuerpo|Familiares y parentescos|Cualidades de una persona','Compras':'Ropa y accesorios|Marcas famosas|Cosas del súper|Regalos|Marcas de autos|Tiendas'}],
+na:['Animales y mundo','#00796b',{'Animales':'Animales|Mascotas|Nombres de mascota|Animales del mar|Animales de granja|Animales de la selva','Viajes':'Países|Ciudades del mundo|Cosas que llevas de viaje|Medios de transporte|Cosas de la playa|Lugares de una ciudad'}],
+cg:['Cosas que...','#455a64',{'Cómo son':'Cosas redondas|Cosas rojas|Cosas verdes|Cosas frías|Cosas calientes|Cosas suaves','Qué hacen':'Cosas que vuelan|Cosas que hacen ruido|Cosas que huelen rico|Cosas que huelen feo|Cosas que se abren|Cosas que se rompen'}],
+fi:['Fiesta','#b71c1c',{'Confesiones':'Excusas para llegar tarde|Cosas que dan miedo|Cosas que dan flojera|Regalos que no quieres|Propósitos de Año Nuevo|Cosas que te enojan','Situaciones':'Cosas de una boda|Cosas de una fiesta infantil|Cosas que se pierden|Apodos cariñosos|Cosas que haces en vacaciones|Lugares para una cita'}]};
+const $=id=>document.getElementById(id),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',W={mx:3,co:2};
 let S={};try{S=JSON.parse(localStorage.getItem('basta'))||{}}catch{}
 let {own=[],fav=[],used=[],mute=false,con=false}=S,busy=false,edit=-1,ac,timer=0,dp;
 const update=()=>{try{localStorage.setItem('basta',JSON.stringify({own,fav,used,mute,con}))}catch{}render()};
@@ -102,19 +108,15 @@ function beep(f,d=.05,at=0){
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
  o.frequency.value=f;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}
 }
+const all=()=>Object.entries(G).flatMap(([g,v])=>Object.entries(v[2]).flatMap(([s,str])=>str.split('|').map(t=>({t,g,s})))).concat(own.filter(c=>c.on).map(c=>({t:c.t,g:c.p,s:'Mis categorías'})));
 function pool(){
- const p=$('pack').value;
- return Object.entries(B).flatMap(([k,s])=>s.split('|').map(t=>({t,p:k}))).concat(own.filter(c=>c.on))
- .filter(c=>!own.some(o=>!o.on&&o.t==c.t)&&(p=='mix'||(p=='fav'?fav.includes(c.t):c.p==p)));
+ const p=$('pack').value,s=$('sub').value;
+ return all().filter(c=>!own.some(o=>!o.on&&o.t==c.t)&&(p=='mix'||(p=='fav'?fav.includes(c.t):c.g==p&&(!s||c.s==s))));
 }
 function pick(list){
- if($('pack').value=='mix'){
-  const ks=Object.keys(W).filter(k=>list.some(c=>c.p==k));
-  let r=Math.random()*ks.reduce((s,k)=>s+W[k],0);
-  const k=ks.find(k=>(r-=W[k])<0);
-  list=list.filter(c=>c.p==k);
- }
- return rnd(list).t;
+ if($('pack').value=='mix'){const g=rnd([...new Set(list.map(c=>c.g))].flatMap(g=>Array(W[g]||1).fill(g)));list=list.filter(c=>c.g==g)}
+ const s=rnd([...new Set(list.map(c=>c.s))]);
+ return rnd(list.filter(c=>c.s==s));
 }
 function letter(){
  if(!con)return'';
@@ -123,10 +125,17 @@ function letter(){
  const all=[...A].filter(l=>!$('ex').checked||!'KWXY'.includes(l)),free=all.filter(l=>!used.some(u=>u.l==l));
  return rnd(free.length?free:all);
 }
-const packOf=c=>Object.keys(B).find(k=>B[k].split('|').includes(c))||own.find(o=>o.t==c)?.p||'';
+function fill(){
+ const p=$('pack').value,g=G[p],S=$('sub'),v=S.value;
+ S.parentNode.hidden=!g;
+ S.innerHTML='<option value="">🎲 Subcategoría aleatoria</option>'+(g?Object.keys(g[2]).concat(own.some(o=>o.p==p)?['Mis categorías']:[]).map(s=>`<option>${s}</option>`).join(''):'');
+ S.value=v;if(S.selectedIndex<0)S.value='';
+}
 function render(){
- $('card').dataset.p=used.length?packOf(used[used.length-1].c):'';
+ fill();
  const u=used[used.length-1];
+ $('card').style.background=u&&G[u.g]?G[u.g][1]:'';
+ $('S').textContent=u&&G[u.g]?G[u.g][0]+': '+u.s:'';
  $('con').checked=con;$('opts').hidden=!con;
  $('L').textContent=u&&con?u.l:'';
  $('C').textContent=u?u.c:'¿Listos?';
@@ -149,18 +158,23 @@ function star(c){fav=fav.includes(c)?fav.filter(x=>x!=c):[...fav,c];update()}
 function clearForm(){edit=-1;$('txt').value='';$('save').textContent='Agregar'}
 function stop(){clearInterval(timer);timer=0;$('T').hidden=true;$('run').textContent='▶ Tiempo';document.body.classList.remove('end')}
 $('letra').innerHTML='<option value="?" selected>Letra al azar</option>'+[...A].map(l=>`<option value="${l}">Letra ${l}</option>`).join('');
+const opts=Object.entries(G).map(([k,g])=>`<option value="${k}">${g[0]}</option>`).join('');
+$('pack').innerHTML='<option value="mix">🎲 Categoría aleatoria</option>'+opts+'<option value="fav">★ Favoritas</option>';
+$('np').innerHTML=opts;
+own.forEach(o=>{if(!G[o.p])o.p=o.p=='pop'?'tv':'cg'});
+$('pack').onchange=()=>{$('sub').value='';fill()};
 $('go').onclick=()=>{
  if(busy)return;
  const list=pool(),free=list.filter(c=>!used.some(u=>u.c==c.t));
  stop();
- if(!free.length){$('L').textContent='';$('C').textContent=list.length?'Se agotaron. Reinicia la ronda.':'No hay categorías en este paquete. Marca algunas con ☆.';return}
- busy=true;$('L').textContent='';$('card').classList.add('spin');
+ if(!free.length){$('L').textContent=$('S').textContent='';$('C').textContent=list.length?'Se agotaron. Cambia de categoría o reinicia la ronda.':'Aún no hay nada aquí. Marca algunas con ☆.';return}
+ busy=true;$('L').textContent=$('S').textContent='';$('card').classList.add('spin');
  let i=0;
  const iv=setInterval(()=>{
-  const x=rnd(list);$('C').textContent=x.t;$('card').dataset.p=x.p;beep(300+i*40,.03);
+  const x=rnd(list);$('C').textContent=x.t;$('card').style.background=G[x.g]?.[1]||'';beep(300+i*40,.03);
   if(++i<12)return;
   clearInterval(iv);$('card').classList.remove('spin');busy=false;
-  used.push({c:pick(free),l:letter()});update();beep(900,.2);
+  const y=pick(free);used.push({c:y.t,g:y.g,s:y.s,l:letter()});update();beep(900,.2);
  },80);
 };
 $('run').onclick=()=>{
@@ -192,7 +206,7 @@ $('exp').onclick=()=>{
 function importar(s){
  try{
   const d=JSON.parse(s),list=d.own.filter(c=>typeof c.t=='string'&&c.t.trim());
-  list.forEach(c=>{const t=c.t.trim();if(!own.some(o=>o.t==t))own.push({t,p:W[c.p]?c.p:'mx',on:c.on!==false})});
+  list.forEach(c=>{const t=c.t.trim();if(!own.some(o=>o.t==t))own.push({t,p:G[c.p]?c.p:'cg',on:c.on!==false})});
   fav=[...new Set(fav.concat((d.fav||[]).filter(f=>typeof f=='string')))];
   clearForm();update();$('json').value='Importación lista: '+list.length+' categorías.';
  }catch{$('json').value='Ese JSON no es válido. Usa un archivo exportado desde Basta MX.'}
