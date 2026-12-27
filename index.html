@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Basta MX</title>
+<meta name="claude:search" content="Basta MX es un juego de mesa tipo Basta o Stop con ruleta de categorías en español, letra al azar opcional y temporizador. Permite elegir paquetes como Mexicana o Cultura general y agregar categorías propias.">
+<meta name="theme-color" content="#d6006c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--pri:#d6006c;--bg:#fff5f9;--surf:#fff;--ton:#ffd9e6;--on:#201a1c;--line:#85737a;--sh:0 2px 8px #0003}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141014;--surf:#251f23;--ton:#5c1138;--on:#f9eef2;--line:#a38c95}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141014;--surf:#251f23;--ton:#5c1138;--on:#f9eef2;--line:#a38c95}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body{margin:0 auto;max-width:520px;padding:0 16px 24px;background:var(--bg);color:var(--on);font:18px Roboto,system-ui,sans-serif}
+body>.row:first-child{margin:0 -16px 16px;padding:14px 16px;background:var(--pri);color:#fff;border-radius:0 0 28px 28px;box-shadow:var(--sh)}
+h1{margin:0;font-size:26px;font-weight:800}
+.row{display:flex;gap:10px;margin:12px 0;align-items:center}
+.row>*{flex:1;min-width:0}
+.row>.s{flex:0 0 auto}
+button,select,input,textarea{font:inherit;min-height:52px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--on)}
+button{border:0;border-radius:99px;background:var(--ton);font-weight:600;transition:transform .1s,filter .1s}
+button:active{transform:scale(.96);filter:brightness(.9)}
+:focus-visible{outline:3px solid #ffc400;outline-offset:2px}
+#mute,#inst{background:#fff;color:#a80055}
+#card{background:var(--pri);color:#fff;border-radius:28px;padding:28px 18px;margin:16px 0;min-height:250px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow-wrap:anywhere;box-shadow:0 8px 20px #0004;transition:background .15s}
+#card[data-p=cg]{background:#00796b}
+#card[data-p=pop]{background:#6a1bd1}
+#card[data-p=fi]{background:#c43e00}
+#L{font-size:110px;font-weight:900;line-height:1.1;margin-bottom:10px}
+#L:empty{display:none}
+#C{font-size:38px;font-weight:800;line-height:1.15}
+.spin #C{animation:s .09s linear infinite}
+@keyframes s{from{transform:translateY(-14px);opacity:.3}to{transform:translateY(14px)}}
+#go{width:100%;min-height:76px;background:#ffc400;color:#201a00;font-size:26px;font-weight:800;box-shadow:var(--sh)}
+#star{width:52px;padding:0;font-size:24px}
+#run{background:#00796b;color:#fff}
+#T{font-size:72px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;background:var(--ton);border-radius:28px}
+.end{animation:f .4s 6}
+@keyframes f{50%{background:#ff3b30}}
+[hidden]{display:none!important}
+label{display:flex;align-items:center;gap:12px;min-height:48px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;min-height:0;margin:0;padding:0;border:2px solid var(--line);border-radius:99px}
+input[type=checkbox]::before{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--line);transition:.2s}
+input[type=checkbox]:checked{background:var(--pri);border-color:var(--pri)}
+input[type=checkbox]:checked::before{top:2px;left:22px;width:24px;height:24px;background:#fff}
+details{background:var(--surf);border-radius:20px;padding:0 16px;margin:12px 0;box-shadow:var(--sh)}
+details[open]{padding-bottom:12px}
+summary{padding:16px 0;font-weight:700}
+#reset{background:transparent;border:1px solid var(--line)}
+#save{width:100%;background:var(--pri);color:#fff}
+#mine{padding:0}
+#mine li{display:flex;gap:4px;align-items:center;margin:6px 0}
+#mine span{flex:1;min-width:0}
+#mine button{min-height:44px;padding:6px 10px}
+textarea,input[type=file]{width:100%}
+@media(prefers-reduced-motion:reduce){.spin #C,.end{animation:none}.end{background:#ff3b30}}
+</style>
+</head>
+<body>
+<div class="row"><h1>¡Basta MX!</h1><button id="mute" class="s" aria-label="Sonido"></button><button id="inst" class="s" hidden>Instalar app</button></div>
+<p id="ios" hidden>Instala en iPhone: en Safari toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</p>
+<div class="row">
+<select id="pack" aria-label="Paquete"><option value="mix">Mixta</option><option value="mx">Mexicana</option><option value="cg">Cultura general</option><option value="pop">Cultura pop</option><option value="fi">Debate / Fiesta</option><option value="fav">★ Favoritas</option></select>
+</div>
+<label><input type="checkbox" id="con"> Dar también una letra</label>
+<div id="opts" hidden><div class="row"><select id="letra" aria-label="Letra"></select></div>
+<label><input type="checkbox" id="ex" checked> Excluir K, W, X, Y del azar</label></div>
+<div id="card" aria-live="polite"><div id="L"></div><div id="C"></div></div>
+<button id="go">Nueva categoría</button>
+<div class="row"><button id="star" class="s" aria-label="Favorita"></button><select id="dur" aria-label="Tiempo"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option></select><button id="run">▶ Tiempo</button></div>
+<div id="T" role="timer" hidden></div>
+<details><summary>Historial de la ronda (<span id="n">0</span>)</summary><ol id="hist"></ol></details>
+<div class="row"><button id="reset">Reiniciar ronda</button></div>
+<details><summary>Mis categorías</summary>
+<div class="row"><input id="txt" placeholder="Nueva categoría"><select id="np" class="s" aria-label="Paquete de la categoría"><option value="mx">Mexicana</option><option value="cg">General</option><option value="pop">Pop</option><option value="fi">Fiesta</option></select></div>
+<button id="save">Agregar</button>
+<ul id="mine"></ul>
+<div class="row"><button id="exp">Exportar</button><button id="imp">Importar texto</button></div>
+<textarea id="json" rows="4" placeholder="Aquí aparece el JSON al exportar. Para importar, pégalo o elige un archivo."></textarea>
+<input type="file" id="file" accept=".json,application/json">
+</details>
+<script>
+const B={
+mx:"Antojitos|Pueblos mágicos|Refranes mexicanos|Marcas mexicanas|Estados de México|Capitales de estados|Municipios o alcaldías|Salsas o chiles|Platillos típicos|Dulces mexicanos|Pan dulce|Aguas frescas|Bebidas mexicanas|Héroes de la Independencia|Personajes de la Revolución|Presidentes de México|Culturas prehispánicas|Zonas arqueológicas|Dioses prehispánicos|Palabras de origen náhuatl|Mexicanismos|Apodos comunes|Frases de mamá|Cosas de un tianguis|Cosas de una ofrenda|Cosas de una posada|Juguetes tradicionales|Juegos de la calle|Cartas de la lotería|Leyendas mexicanas|Playas mexicanas|Ríos, sierras o volcanes de México|Museos o monumentos de México|Artesanías|Bailes o ritmos regionales|Cantantes mexicanos|Grupos musicales mexicanos|Canciones rancheras|Compositores mexicanos|Actores mexicanos|Actrices mexicanas|Películas mexicanas|Telenovelas|Programas de TV mexicanos|Comediantes mexicanos|Escritores mexicanos|Pintores o muralistas mexicanos|Futbolistas mexicanos|Equipos de futbol mexicano|Luchadores|Boxeadores mexicanos|Comida callejera|Cosas que venden en el Metro|Ferias y fiestas de México|Estaciones del Metro CDMX|Animales de México",
+cg:"Países|Capitales del mundo|Ríos del mundo|Montañas o volcanes|Islas|Ciudades de Europa|Ciudades de América|Idiomas|Monedas|Animales|Aves|Animales marinos|Insectos|Razas de perro|Flores|Árboles|Frutas|Verduras|Partes del cuerpo|Huesos u órganos|Cosas de un botiquín|Elementos químicos|Astros y constelaciones|Inventos|Científicos|Cosas de un laboratorio|Figuras o términos de geometría|Unidades de medida|Profesiones|Herramientas|Personajes históricos|Civilizaciones antiguas|Guerras o batallas|Dioses griegos o romanos|Libros famosos|Autores|Pintores famosos|Obras de arte|Instrumentos musicales|Géneros musicales|Deportes|Deportistas famosos|Disciplinas olímpicas|Selecciones de futbol|Equipos de futbol europeo|Colores|Materiales|Medios de transporte|Cosas de la cocina|Prendas de ropa|Materias escolares|Nombres de mujer|Nombres de hombre|Apellidos",
+pop:"Películas|Series de TV|Caricaturas|Personajes animados|Películas de terror|Superhéroes|Villanos de ficción|Actores de Hollywood|Directores de cine|Canciones en español|Cantantes en español|Rock en español|Canciones de reguetón|Canciones de karaoke|Grupos de pop|Videojuegos|Personajes de videojuegos|Apps|Plataformas o redes sociales|Youtubers o influencers|Marcas de ropa|Marcas de autos|Marcas de tecnología|Cadenas de comida rápida|Memes o frases virales|Juegos de mesa|Parejas famosas|Reality shows|Frases de película|Cosas de los 90",
+fi:"Excusas para llegar tarde|Pretextos para no ir a una fiesta|Frases de tío en la carne asada|Regalos que nadie quiere|Lo que no se dice en una boda|Motivos para cortar con alguien|Remedios para la cruda|Comidas sobrevaloradas|Cosas que dan pena ajena|Cosas que dan miedo|Propósitos de Año Nuevo|Qué llevar a una isla desierta|Cosas que se pierden en casa|Apodos cariñosos|Nombres de mascota|Nombres para un puesto de tacos|Superpoderes inútiles|Trabajos que no aguantarías|Manías molestas|Olores inolvidables|Cosas de una fiesta infantil|Canciones que prenden la fiesta|Botanas|Lugares para una primera cita|Cosas que gritas en un estadio|Razones para desvelarse|Cosas que nunca prestas|Qué harías si ganas la lotería|El mejor antojito (y defiéndelo)|Lo que no falta en un viaje por carretera"};
+const $=id=>document.getElementById(id),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',W={mx:35,cg:35,pop:20,fi:10};
+let S={};try{S=JSON.parse(localStorage.getItem('basta'))||{}}catch{}
+let {own=[],fav=[],used=[],mute=false,con=false}=S,busy=false,edit=-1,ac,timer=0,dp;
+const update=()=>{try{localStorage.setItem('basta',JSON.stringify({own,fav,used,mute,con}))}catch{}render()};
+const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
+const rnd=a=>a[Math.random()*a.length|0];
+function beep(f,d=.05,at=0){
+ if(mute)return;
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+ o.frequency.value=f;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}
+}
+function pool(){
+ const p=$('pack').value;
+ return Object.entries(B).flatMap(([k,s])=>s.split('|').map(t=>({t,p:k}))).concat(own.filter(c=>c.on))
+ .filter(c=>!own.some(o=>!o.on&&o.t==c.t)&&(p=='mix'||(p=='fav'?fav.includes(c.t):c.p==p)));
+}
+function pick(list){
+ if($('pack').value=='mix'){
+  const ks=Object.keys(W).filter(k=>list.some(c=>c.p==k));
+  let r=Math.random()*ks.reduce((s,k)=>s+W[k],0);
+  const k=ks.find(k=>(r-=W[k])<0);
+  list=list.filter(c=>c.p==k);
+ }
+ return rnd(list).t;
+}
+function letter(){
+ if(!con)return'';
+ const v=$('letra').value;
+ if(v!='?')return v;
+ const all=[...A].filter(l=>!$('ex').checked||!'KWXY'.includes(l)),free=all.filter(l=>!used.some(u=>u.l==l));
+ return rnd(free.length?free:all);
+}
+const packOf=c=>Object.keys(B).find(k=>B[k].split('|').includes(c))||own.find(o=>o.t==c)?.p||'';
+function render(){
+ $('card').dataset.p=used.length?packOf(used[used.length-1].c):'';
+ const u=used[used.length-1];
+ $('con').checked=con;$('opts').hidden=!con;
+ $('L').textContent=u&&con?u.l:'';
+ $('C').textContent=u?u.c:'¿Listos?';
+ $('star').textContent=u&&fav.includes(u.c)?'★':'☆';
+ $('mute').textContent=mute?'🔇':'🔊';
+ $('n').textContent=used.length;
+ $('hist').replaceChildren(...used.map(u=>el('li',(u.l?u.l+': ':'')+u.c)));
+ $('mine').replaceChildren(...own.map((c,i)=>{
+  const li=el('li','');
+  li.append(
+   el('button',c.on?'✅':'⬜',()=>{c.on=!c.on;update()}),
+   el('span',c.t),
+   el('button',fav.includes(c.t)?'★':'☆',()=>star(c.t)),
+   el('button','✏️',()=>{edit=i;$('txt').value=c.t;$('np').value=c.p;$('save').textContent='Guardar cambios';$('txt').focus()}),
+   el('button','✕',e=>{const b=e.target;if(b.textContent=='✕'){b.textContent='¿Borrar?';return}own.splice(i,1);fav=fav.filter(f=>f!=c.t);clearForm();update()}));
+  return li;
+ }));
+}
+function star(c){fav=fav.includes(c)?fav.filter(x=>x!=c):[...fav,c];update()}
+function clearForm(){edit=-1;$('txt').value='';$('save').textContent='Agregar'}
+function stop(){clearInterval(timer);timer=0;$('T').hidden=true;$('run').textContent='▶ Tiempo';document.body.classList.remove('end')}
+$('letra').innerHTML='<option value="?" selected>Letra al azar</option>'+[...A].map(l=>`<option value="${l}">Letra ${l}</option>`).join('');
+$('go').onclick=()=>{
+ if(busy)return;
+ const list=pool(),free=list.filter(c=>!used.some(u=>u.c==c.t));
+ stop();
+ if(!free.length){$('L').textContent='';$('C').textContent=list.length?'Se agotaron. Reinicia la ronda.':'No hay categorías en este paquete. Marca algunas con ☆.';return}
+ busy=true;$('L').textContent='';$('card').classList.add('spin');
+ let i=0;
+ const iv=setInterval(()=>{
+  const x=rnd(list);$('C').textContent=x.t;$('card').dataset.p=x.p;beep(300+i*40,.03);
+  if(++i<12)return;
+  clearInterval(iv);$('card').classList.remove('spin');busy=false;
+  used.push({c:pick(free),l:letter()});update();beep(900,.2);
+ },80);
+};
+$('run').onclick=()=>{
+ if(timer)return stop();
+ stop();
+ const end=Date.now()+$('dur').value*1000,T=$('T');
+ T.hidden=false;T.textContent=$('dur').value;$('run').textContent='■ Detener';beep(600);
+ timer=setInterval(()=>{
+  const s=Math.ceil((end-Date.now())/1000);
+  if(s>0){if(T.textContent!=s){T.textContent=s;if(s<=5)beep(700,.1)}return}
+  clearInterval(timer);timer=0;T.textContent='¡BASTA!';$('run').textContent='▶ Tiempo';
+  document.body.classList.add('end');[0,.35,.7].forEach(t=>beep(880,.25,t));navigator.vibrate?.([300,100,300]);
+ },200);
+};
+$('star').onclick=()=>{const u=used[used.length-1];if(u&&!busy)star(u.c)};
+$('con').onchange=()=>{con=$('con').checked;update()};
+$('mute').onclick=()=>{mute=!mute;update()};
+$('reset').onclick=()=>{if(busy)return;used=[];stop();update()};
+$('save').onclick=()=>{
+ const t=$('txt').value.trim(),p=$('np').value;if(!t)return;
+ if(edit>=0){const c=own[edit];fav=fav.map(f=>f==c.t?t:f);c.t=t;c.p=p}
+ else if(!own.some(o=>o.t==t))own.push({t,p,on:true});
+ clearForm();update();
+};
+$('exp').onclick=()=>{
+ const s=JSON.stringify({own,fav},null,1);$('json').value=s;
+ const a=el('a','');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download='basta-mx.json';a.click();
+};
+function importar(s){
+ try{
+  const d=JSON.parse(s),list=d.own.filter(c=>typeof c.t=='string'&&c.t.trim());
+  list.forEach(c=>{const t=c.t.trim();if(!own.some(o=>o.t==t))own.push({t,p:W[c.p]?c.p:'mx',on:c.on!==false})});
+  fav=[...new Set(fav.concat((d.fav||[]).filter(f=>typeof f=='string')))];
+  clearForm();update();$('json').value='Importación lista: '+list.length+' categorías.';
+ }catch{$('json').value='Ese JSON no es válido. Usa un archivo exportado desde Basta MX.'}
+}
+$('imp').onclick=()=>importar($('json').value);
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)importar(await f.text());e.target.value=''};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+$('inst').onclick=()=>{dp.prompt();$('inst').hidden=true};
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+$('ios').hidden=!ios||!!navigator.standalone;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
