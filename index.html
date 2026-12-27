@@ -26,13 +26,14 @@ button{padding:8px 16px;border:0;border-radius:99px;background:var(--ton);font-w
 select,input,textarea{width:100%;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}
 button:active{filter:brightness(.9)}
 :focus-visible{outline:3px solid #ffc400;outline-offset:2px}
+#open{margin-right:48px}
 .icon{width:48px;padding:0;background:none;display:grid;place-items:center}
 .x,.off .w{display:none}
 .off .x{display:inline}
 .row{display:flex;gap:8px;margin:6px 0;align-items:center}
 .row>*{flex:1;min-width:0}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:16px 0}
-#card{width:100%;max-width:440px;aspect-ratio:1;border:8px solid #ffc400;border-radius:50%;padding:11%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--pri);color:#fff;box-shadow:0 10px 28px #0005;overflow-wrap:anywhere;transition:transform .1s,background .15s}
+#card{width:100%;max-width:440px;aspect-ratio:1;border:12px solid transparent;border-radius:50%;padding:11%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(var(--c,var(--pri)),var(--c,var(--pri))) padding-box,conic-gradient(#8886 var(--p,0deg),#ffc400 0) border-box;color:#fff;box-shadow:0 10px 28px #0005;overflow-wrap:anywhere;transition:transform .1s}
 #card:active{transform:scale(.97)}
 #L{font-size:80px;font-weight:900;line-height:1.1}
 #C{font-size:clamp(24px,8vw,36px);font-weight:800;line-height:1.15}
@@ -40,7 +41,9 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;align-item
 #L:empty,#S:empty{display:none}
 .spin #C{animation:s .09s linear infinite}
 @keyframes s{from{transform:translateY(-14px);opacity:.3}to{transform:translateY(14px)}}
-#T{min-width:170px;font-size:52px;font-weight:900;font-variant-numeric:tabular-nums}
+#T{min-width:170px;font-size:clamp(34px,11vw,52px);font-weight:900;font-variant-numeric:tabular-nums}
+.fade{animation:o 1s ease-in forwards}
+@keyframes o{to{opacity:0}}
 .end{animation:f .4s 6}
 @keyframes f{50%{background:#ff3b30}}
 [hidden]{display:none!important}
@@ -67,7 +70,7 @@ summary{padding:14px 0;font-weight:700}
 </style>
 </head>
 <body>
-<header><button id="open" class="icon" aria-label="Menú"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>Basta MX</h1><button id="mute" class="icon" aria-label="Sonido"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M17 8a6 6 0 0 1 0 8"/><path class="x" d="M17 9l5 6m0-6l-5 6"/></svg></button></header>
+<header><button id="open" class="icon" aria-label="Menú"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>Basta MX</h1><button id="vib" class="icon" aria-label="Vibración"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path class="w" d="M4 9v6M20 9v6"/><path class="x" d="M4 4l16 16"/></svg></button><button id="mute" class="icon" aria-label="Sonido"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M17 8a6 6 0 0 1 0 8"/><path class="x" d="M17 9l5 6m0-6l-5 6"/></svg></button></header>
 <div class="row"><select id="pack" aria-label="Categoría"></select></div>
 <div class="row" hidden><select id="sub" aria-label="Subcategoría"></select></div>
 <main>
@@ -107,10 +110,11 @@ cg:['Cosas que...','#455a64',{'Cómo son':'Cosas redondas|Cosas rojas|Cosas verd
 fi:['Fiesta','#b71c1c',{'Confesiones':'Excusas para llegar tarde|Cosas que dan miedo|Cosas que dan flojera|Regalos que no quieres|Propósitos de Año Nuevo|Cosas que te enojan','Situaciones':'Cosas de una boda|Cosas de una fiesta infantil|Cosas que se pierden|Apodos cariñosos|Cosas que haces en vacaciones|Lugares para una cita'}]};
 const $=id=>document.getElementById(id),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',W={mx:3,co:2};
 let S={};try{S=JSON.parse(localStorage.getItem('basta'))||{}}catch{}
-let {own=[],fav=[],used=[],mute=false,con=false,dur=0}=S,busy=false,edit=-1,ac,timer=0,dp;
-const update=()=>{try{localStorage.setItem('basta',JSON.stringify({own,fav,used,mute,con,dur}))}catch{}render()};
+let {own=[],fav=[],used=[],mute=false,con=false,dur=0,vib=true}=S,busy=false,edit=-1,ac,timer=0,dp;
+const update=()=>{try{localStorage.setItem('basta',JSON.stringify({own,fav,used,mute,con,dur,vib}))}catch{}render()};
 const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
 const rnd=a=>a[Math.random()*a.length|0];
+const buzz=p=>{if(vib)navigator.vibrate?.(p)};
 function beep(f,d=.05,at=0){
  if(mute)return;
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
@@ -143,13 +147,13 @@ function fill(){
 function render(){
  fill();
  const u=used[used.length-1];
- $('card').style.background=u&&G[u.g]?G[u.g][1]:'';
+ $('card').style.setProperty('--c',u&&G[u.g]?G[u.g][1]:'');
  $('S').textContent=u&&G[u.g]?G[u.g][0]+': '+u.s:'';
  $('con').checked=con;$('opts').hidden=!con;
  $('L').textContent=u&&con?u.l:'';
  $('C').textContent=u?u.c:'Toca aquí';
  $('star').textContent=u&&fav.includes(u.c)?'★ Quitar de favoritas':'☆ Marcar actual como favorita';
- $('mute').classList.toggle('off',mute);
+ $('mute').classList.toggle('off',mute);$('vib').classList.toggle('off',!vib);$('vib').setAttribute('aria-pressed',vib);
  $('n').textContent=used.length;
  $('hist').replaceChildren(...used.map(u=>el('li',(u.l?u.l+': ':'')+u.c)));
  $('mine').replaceChildren(...own.map((c,i)=>{
@@ -165,7 +169,7 @@ function render(){
 }
 function star(c){fav=fav.includes(c)?fav.filter(x=>x!=c):[...fav,c];update()}
 function clearForm(){edit=-1;$('txt').value='';$('save').textContent='Agregar'}
-function stop(){clearInterval(timer);timer=0;$('T').hidden=true;document.body.classList.remove('end')}
+function stop(){clearInterval(timer);timer=0;$('T').hidden=true;navigator.vibrate?.(0);$('card').style.removeProperty('--p');document.body.classList.remove('end')}
 $('letra').innerHTML='<option value="?" selected>Letra al azar</option>'+[...A].map(l=>`<option value="${l}">Letra ${l}</option>`).join('');
 const opts=Object.entries(G).map(([k,g])=>`<option value="${k}">${g[0]}</option>`).join('');
 $('pack').innerHTML='<option value="mix">🎲 Categoría aleatoria</option>'+opts+'<option value="fav">★ Favoritas</option>';
@@ -180,7 +184,7 @@ $('card').onclick=()=>{
  busy=true;$('L').textContent=$('S').textContent='';$('card').classList.add('spin');
  let i=0;
  const iv=setInterval(()=>{
-  const x=rnd(list);$('C').textContent=x.t;$('card').style.background=G[x.g]?.[1]||'';beep(300+i*40,.03);
+  const x=rnd(list);$('C').textContent=x.t;$('card').style.setProperty('--c',G[x.g]?.[1]||'');beep(300+i*40,.03);
   if(++i<12)return;
   clearInterval(iv);$('card').classList.remove('spin');busy=false;
   const y=pick(free);used.push({c:y.t,g:y.g,s:y.s,l:letter()});update();beep(900,.2);if(dur)start();
@@ -188,14 +192,21 @@ $('card').onclick=()=>{
 };
 function start(){
  stop();
- const end=Date.now()+dur*1000,T=$('T');
- T.hidden=false;T.textContent=dur;beep(600);
- timer=setInterval(()=>{
-  const s=Math.ceil((end-Date.now())/1000);
-  if(s>0){if(T.textContent!=s){T.textContent=s;if(s<=5)beep(700,.1)}return}
+ const t0=Date.now()+5000,end=t0+dur*1000,T=$('T');
+ let last;T.hidden=false;
+ const tick=()=>{
+  const now=Date.now(),prep=now<t0,s=Math.ceil(((prep?t0:end)-now)/1000);
+  if(s>0){
+   const txt=prep?['¡A jugar!','1','2','3','¿Preparados?'][s-1]:String(s);
+   if(!prep)$('card').style.setProperty('--p',(now-t0)/(dur*1000)*360+'deg');
+   if(txt!==last){T.classList.toggle('fade',txt=='¡A jugar!');if(txt=='¡A jugar!')buzz(2000);else if(!prep){if(s<=5)buzz(200);else if(s==dur/2)buzz(400)}
+   if(last=='¡A jugar!')beep(900,.2);else if(s<=(prep?4:5))beep(prep?500:700,.1);T.textContent=last=txt}
+   return}
+  $('card').style.setProperty('--p','360deg');
   clearInterval(timer);timer=0;T.textContent='¡BASTA!';
-  document.body.classList.add('end');[0,.35,.7].forEach(t=>beep(880,.25,t));navigator.vibrate?.([300,100,300]);
- },200);
+  document.body.classList.add('end');[0,.35,.7].forEach(t=>beep(880,.25,t));buzz([120,80,120,80,160]);
+ };
+ tick();timer=setInterval(tick,100);
 };
 $('star').onclick=()=>{const u=used[used.length-1];if(u&&!busy)star(u.c)};
 $('con').onchange=()=>{con=$('con').checked;update()};
@@ -205,6 +216,7 @@ $('menu').onclick=e=>{if(e.target==$('menu'))$('menu').close()};
 $('T').onclick=stop;
 $('dur').value=dur;
 $('dur').onchange=()=>{dur=+$('dur').value;stop();update()};
+$('vib').onclick=()=>{vib=!vib;navigator.vibrate?.(vib?80:0);update()};
 $('mute').onclick=()=>{mute=!mute;update()};
 $('reset').onclick=()=>{if(busy)return;used=[];stop();update();$('menu').close()};
 $('save').onclick=()=>{
