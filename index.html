@@ -5,86 +5,95 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Basta MX</title>
 <meta name="claude:search" content="Basta MX es un juego de mesa tipo Basta o Stop con ruleta de categorías en español, letra al azar opcional y temporizador. Permite elegir categoría y subcategoría, como México o Comida, y agregar categorías propias.">
-<meta name="theme-color" content="#d6006c">
+<meta name="theme-color" content="#fff5f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141014" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--pri:#d6006c;--bg:#fff5f9;--surf:#fff;--ton:#ffd9e6;--on:#201a1c;--line:#85737a;--sh:0 2px 8px #0003}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141014;--surf:#251f23;--ton:#5c1138;--on:#f9eef2;--line:#a38c95}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#141014;--surf:#251f23;--ton:#5c1138;--on:#f9eef2;--line:#a38c95}
+:root{--pri:#d6006c;--bg:#fff5f9;--surf:#fff;--ton:#ffd9e6;--on:#201a1c;--line:#85737a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141014;--surf:#251f23;--ton:#3a2a32;--on:#f9eef2;--line:#a38c95}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141014;--surf:#251f23;--ton:#3a2a32;--on:#f9eef2;--line:#a38c95}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-body{margin:0 auto;max-width:520px;padding:0 16px 24px;background:var(--bg);color:var(--on);font:18px Roboto,system-ui,sans-serif}
-body>.row:first-child{margin:0 -16px 16px;padding:14px 16px;background:var(--pri);color:#fff;border-radius:0 0 28px 28px;box-shadow:var(--sh)}
-h1{margin:0;font-size:26px;font-weight:800}
-.row{display:flex;gap:10px;margin:12px 0;align-items:center}
-.row>*{flex:1;min-width:0}
-.row>.s{flex:0 0 auto}
-button,select,input,textarea{font:inherit;min-height:52px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--on)}
-button{border:0;border-radius:99px;background:var(--ton);font-weight:600;transition:transform .1s,filter .1s}
-button:active{transform:scale(.96);filter:brightness(.9)}
+html{height:100%}
+body{margin:0 auto;max-width:520px;min-height:100%;padding:0 16px 16px;display:flex;flex-direction:column;background:var(--bg);color:var(--on);font:18px Roboto,system-ui,sans-serif}
+header{display:flex;align-items:center;padding:8px 0}
+h1{flex:1;margin:0;text-align:center;font-size:22px;font-weight:800;color:var(--pri)}
+button,select,input,textarea{font:inherit;min-height:48px;color:var(--on)}
+button{padding:8px 16px;border:0;border-radius:99px;background:var(--ton);font-weight:600}
+select,input,textarea{width:100%;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}
+button:active{filter:brightness(.9)}
 :focus-visible{outline:3px solid #ffc400;outline-offset:2px}
-#mute,#inst{background:#fff;color:#a80055}
-#card{background:var(--pri);color:#fff;border-radius:28px;padding:28px 18px;margin:16px 0;min-height:250px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow-wrap:anywhere;box-shadow:0 8px 20px #0004;transition:background .15s}
-#L{font-size:110px;font-weight:900;line-height:1.1;margin-bottom:10px}
+.icon{width:48px;padding:0;background:none;display:grid;place-items:center}
+.x,.off .w{display:none}
+.off .x{display:inline}
+.row{display:flex;gap:8px;margin:6px 0;align-items:center}
+.row>*{flex:1;min-width:0}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:16px 0}
+#card{width:100%;max-width:440px;aspect-ratio:1;border:8px solid #ffc400;border-radius:50%;padding:11%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--pri);color:#fff;box-shadow:0 10px 28px #0005;overflow-wrap:anywhere;transition:transform .1s,background .15s}
+#card:active{transform:scale(.97)}
+#L{font-size:80px;font-weight:900;line-height:1.1}
+#C{font-size:clamp(24px,8vw,36px);font-weight:800;line-height:1.15}
+#S{margin-top:12px;font-size:15px;font-weight:500}
 #L:empty,#S:empty{display:none}
-#S{margin-top:16px;font-size:17px}
-#np{max-width:45%}
-#C{font-size:38px;font-weight:800;line-height:1.15}
 .spin #C{animation:s .09s linear infinite}
 @keyframes s{from{transform:translateY(-14px);opacity:.3}to{transform:translateY(14px)}}
-#go{width:100%;min-height:76px;background:#ffc400;color:#201a00;font-size:26px;font-weight:800;box-shadow:var(--sh)}
-#star{width:52px;padding:0;font-size:24px}
-#run{background:#00796b;color:#fff}
-#T{font-size:72px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;background:var(--ton);border-radius:28px}
+#T{min-width:170px;font-size:52px;font-weight:900;font-variant-numeric:tabular-nums}
 .end{animation:f .4s 6}
 @keyframes f{50%{background:#ff3b30}}
 [hidden]{display:none!important}
+dialog{margin:0;padding:0;border:0;width:86%;max-width:360px;height:100%;max-height:100%;background:var(--bg);color:var(--on);border-radius:0 24px 24px 0}
+dialog::backdrop{background:#0008}
+.panel{min-height:100%;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 32px}
+.panel .row>b{font-size:22px}
+.panel .row>#shut{flex:0 0 48px}
+.wide{width:100%;margin:6px 0}
 label{display:flex;align-items:center;gap:12px;min-height:48px}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;min-height:0;margin:0;padding:0;border:2px solid var(--line);border-radius:99px}
 input[type=checkbox]::before{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--line);transition:.2s}
 input[type=checkbox]:checked{background:var(--pri);border-color:var(--pri)}
 input[type=checkbox]:checked::before{top:2px;left:22px;width:24px;height:24px;background:#fff}
-details{background:var(--surf);border-radius:20px;padding:0 16px;margin:12px 0;box-shadow:var(--sh)}
+details{background:var(--surf);border-radius:20px;padding:0 14px;margin:8px 0}
 details[open]{padding-bottom:12px}
-summary{padding:16px 0;font-weight:700}
-#reset{background:transparent;border:1px solid var(--line)}
-#save{width:100%;background:var(--pri);color:#fff}
+summary{padding:14px 0;font-weight:700}
 #mine{padding:0}
 #mine li{display:flex;gap:4px;align-items:center;margin:6px 0}
 #mine span{flex:1;min-width:0}
-#mine button{min-height:44px;padding:6px 10px}
-textarea,input[type=file]{width:100%}
+#mine button{min-height:44px;padding:6px 8px}
+#np{max-width:45%}
 @media(prefers-reduced-motion:reduce){.spin #C,.end{animation:none}.end{background:#ff3b30}}
 </style>
 </head>
 <body>
-<div class="row"><h1>¡Basta MX!</h1><button id="mute" class="s" aria-label="Sonido"></button><button id="inst" class="s" hidden>Instalar app</button></div>
-<p id="ios" hidden>Instala en iPhone: en Safari toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</p>
-<div class="row">
-<select id="pack" aria-label="Categoría"></select>
-</div>
-<div class="row" hidden><select id="sub" aria-label="Subcategoría"></select>
-</div>
+<header><button id="open" class="icon" aria-label="Menú"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>Basta MX</h1><button id="mute" class="icon" aria-label="Sonido"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M17 8a6 6 0 0 1 0 8"/><path class="x" d="M17 9l5 6m0-6l-5 6"/></svg></button></header>
+<div class="row"><select id="pack" aria-label="Categoría"></select></div>
+<div class="row" hidden><select id="sub" aria-label="Subcategoría"></select></div>
+<main>
+<button id="card"><span id="L"></span><span id="C" aria-live="polite"></span><span id="S"></span></button>
+<button id="T" aria-label="Detener tiempo" hidden></button>
+</main>
+<dialog id="menu"><div class="panel">
+<div class="row"><b>Menú</b><button id="shut" aria-label="Cerrar">✕</button></div>
+<button id="star" class="wide"></button>
 <label><input type="checkbox" id="con"> Dar también una letra</label>
 <div id="opts" hidden><div class="row"><select id="letra" aria-label="Letra"></select></div>
-<label><input type="checkbox" id="ex" checked> Excluir K, W, X, Y del azar</label></div>
-<div id="card" aria-live="polite"><div id="L"></div><div id="C"></div><div id="S"></div></div>
-<button id="go">Nueva categoría</button>
-<div class="row"><button id="star" class="s" aria-label="Favorita"></button><select id="dur" aria-label="Tiempo"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option></select><button id="run">▶ Tiempo</button></div>
-<div id="T" role="timer" hidden></div>
+<label><input type="checkbox" id="ex" checked> Excluir K, W, X, Y</label></div>
+<div class="row"><select id="dur" aria-label="Tiempo"><option value="0">Sin tiempo</option><option value="30">Tiempo: 30 s</option><option value="60">Tiempo: 60 s</option><option value="90">Tiempo: 90 s</option></select></div>
 <details><summary>Historial de la ronda (<span id="n">0</span>)</summary><ol id="hist"></ol></details>
-<div class="row"><button id="reset">Reiniciar ronda</button></div>
+<button id="reset" class="wide">Reiniciar ronda</button>
 <details><summary>Mis categorías</summary>
-<div class="row"><input id="txt" placeholder="Nueva categoría"><select id="np" class="s" aria-label="Paquete de la categoría"></select></div>
-<button id="save">Agregar</button>
+<div class="row"><input id="txt" placeholder="Nueva categoría"><select id="np" aria-label="Categoría general"></select></div>
+<button id="save" class="wide">Agregar</button>
 <ul id="mine"></ul>
 <div class="row"><button id="exp">Exportar</button><button id="imp">Importar texto</button></div>
 <textarea id="json" rows="4" placeholder="Aquí aparece el JSON al exportar. Para importar, pégalo o elige un archivo."></textarea>
 <input type="file" id="file" accept=".json,application/json">
 </details>
+<button id="inst" class="wide" hidden>Instalar app</button>
+<p id="ios" hidden>Instala en iPhone: en Safari toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</p>
+</div></dialog>
 <script>
 const G={
 mx:['México','#d6006c',{'Comida':'Comida mexicana|Cosas que lleva un taco|Antojitos y garnachas|Dulces mexicanos|Bebidas en México|Cosas que venden en el mercado','Música':'Cantantes mexicanos|Grupos mexicanos|Canciones mexicanas|Canciones rancheras o de banda|Cantantes mujeres de México|Canciones que todos se saben','Tele y cine':'Programas de TV mexicanos|Telenovelas|Actores y actrices mexicanos|Comediantes|Conductores de TV|Películas mexicanas','Personajes famosos':'Mexicanos famosos|Futbolistas mexicanos|Youtubers mexicanos|Personajes de la historia de México|Personajes de la tele|Apodos de famosos','Lugares':'Estados de México|Ciudades de México|Lugares para vacacionar|Cosas que ves en la calle|Lugares de tu colonia|Cosas que ves en un pueblo','Fiestas y costumbres':'Cosas de una fiesta mexicana|Cosas de Navidad|Cosas de Día de Muertos|Cosas de un tianguis|Frases de mamá|Marcas mexicanas'}],
@@ -98,8 +107,8 @@ cg:['Cosas que...','#455a64',{'Cómo son':'Cosas redondas|Cosas rojas|Cosas verd
 fi:['Fiesta','#b71c1c',{'Confesiones':'Excusas para llegar tarde|Cosas que dan miedo|Cosas que dan flojera|Regalos que no quieres|Propósitos de Año Nuevo|Cosas que te enojan','Situaciones':'Cosas de una boda|Cosas de una fiesta infantil|Cosas que se pierden|Apodos cariñosos|Cosas que haces en vacaciones|Lugares para una cita'}]};
 const $=id=>document.getElementById(id),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',W={mx:3,co:2};
 let S={};try{S=JSON.parse(localStorage.getItem('basta'))||{}}catch{}
-let {own=[],fav=[],used=[],mute=false,con=false}=S,busy=false,edit=-1,ac,timer=0,dp;
-const update=()=>{try{localStorage.setItem('basta',JSON.stringify({own,fav,used,mute,con}))}catch{}render()};
+let {own=[],fav=[],used=[],mute=false,con=false,dur=0}=S,busy=false,edit=-1,ac,timer=0,dp;
+const update=()=>{try{localStorage.setItem('basta',JSON.stringify({own,fav,used,mute,con,dur}))}catch{}render()};
 const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
 const rnd=a=>a[Math.random()*a.length|0];
 function beep(f,d=.05,at=0){
@@ -138,9 +147,9 @@ function render(){
  $('S').textContent=u&&G[u.g]?G[u.g][0]+': '+u.s:'';
  $('con').checked=con;$('opts').hidden=!con;
  $('L').textContent=u&&con?u.l:'';
- $('C').textContent=u?u.c:'¿Listos?';
- $('star').textContent=u&&fav.includes(u.c)?'★':'☆';
- $('mute').textContent=mute?'🔇':'🔊';
+ $('C').textContent=u?u.c:'Toca aquí';
+ $('star').textContent=u&&fav.includes(u.c)?'★ Quitar de favoritas':'☆ Marcar actual como favorita';
+ $('mute').classList.toggle('off',mute);
  $('n').textContent=used.length;
  $('hist').replaceChildren(...used.map(u=>el('li',(u.l?u.l+': ':'')+u.c)));
  $('mine').replaceChildren(...own.map((c,i)=>{
@@ -156,14 +165,14 @@ function render(){
 }
 function star(c){fav=fav.includes(c)?fav.filter(x=>x!=c):[...fav,c];update()}
 function clearForm(){edit=-1;$('txt').value='';$('save').textContent='Agregar'}
-function stop(){clearInterval(timer);timer=0;$('T').hidden=true;$('run').textContent='▶ Tiempo';document.body.classList.remove('end')}
+function stop(){clearInterval(timer);timer=0;$('T').hidden=true;document.body.classList.remove('end')}
 $('letra').innerHTML='<option value="?" selected>Letra al azar</option>'+[...A].map(l=>`<option value="${l}">Letra ${l}</option>`).join('');
 const opts=Object.entries(G).map(([k,g])=>`<option value="${k}">${g[0]}</option>`).join('');
 $('pack').innerHTML='<option value="mix">🎲 Categoría aleatoria</option>'+opts+'<option value="fav">★ Favoritas</option>';
 $('np').innerHTML=opts;
 own.forEach(o=>{if(!G[o.p])o.p=o.p=='pop'?'tv':'cg'});
 $('pack').onchange=()=>{$('sub').value='';fill()};
-$('go').onclick=()=>{
+$('card').onclick=()=>{
  if(busy)return;
  const list=pool(),free=list.filter(c=>!used.some(u=>u.c==c.t));
  stop();
@@ -174,25 +183,30 @@ $('go').onclick=()=>{
   const x=rnd(list);$('C').textContent=x.t;$('card').style.background=G[x.g]?.[1]||'';beep(300+i*40,.03);
   if(++i<12)return;
   clearInterval(iv);$('card').classList.remove('spin');busy=false;
-  const y=pick(free);used.push({c:y.t,g:y.g,s:y.s,l:letter()});update();beep(900,.2);
+  const y=pick(free);used.push({c:y.t,g:y.g,s:y.s,l:letter()});update();beep(900,.2);if(dur)start();
  },80);
 };
-$('run').onclick=()=>{
- if(timer)return stop();
+function start(){
  stop();
- const end=Date.now()+$('dur').value*1000,T=$('T');
- T.hidden=false;T.textContent=$('dur').value;$('run').textContent='■ Detener';beep(600);
+ const end=Date.now()+dur*1000,T=$('T');
+ T.hidden=false;T.textContent=dur;beep(600);
  timer=setInterval(()=>{
   const s=Math.ceil((end-Date.now())/1000);
   if(s>0){if(T.textContent!=s){T.textContent=s;if(s<=5)beep(700,.1)}return}
-  clearInterval(timer);timer=0;T.textContent='¡BASTA!';$('run').textContent='▶ Tiempo';
+  clearInterval(timer);timer=0;T.textContent='¡BASTA!';
   document.body.classList.add('end');[0,.35,.7].forEach(t=>beep(880,.25,t));navigator.vibrate?.([300,100,300]);
  },200);
 };
 $('star').onclick=()=>{const u=used[used.length-1];if(u&&!busy)star(u.c)};
 $('con').onchange=()=>{con=$('con').checked;update()};
+$('open').onclick=()=>$('menu').showModal();
+$('shut').onclick=()=>$('menu').close();
+$('menu').onclick=e=>{if(e.target==$('menu'))$('menu').close()};
+$('T').onclick=stop;
+$('dur').value=dur;
+$('dur').onchange=()=>{dur=+$('dur').value;stop();update()};
 $('mute').onclick=()=>{mute=!mute;update()};
-$('reset').onclick=()=>{if(busy)return;used=[];stop();update()};
+$('reset').onclick=()=>{if(busy)return;used=[];stop();update();$('menu').close()};
 $('save').onclick=()=>{
  const t=$('txt').value.trim(),p=$('np').value;if(!t)return;
  if(edit>=0){const c=own[edit];fav=fav.map(f=>f==c.t?t:f);c.t=t;c.p=p}
